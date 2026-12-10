@@ -1,6 +1,6 @@
 # 作业三：工程心理学学习智能体 —— ErgoMate
 
-> 公开链接（GitHub Pages，加分项）：https://bnu-engpsy-fall26.github.io/MiaFang-202411061047-hw3/
+> 公开链接（GitHub Pages）：https://bnu-engpsy-fall26.github.io/MiaFang-202411061047-hw3/
 > 项目码：`G6QR4M`（公开信息）。**下载密钥不写在本仓库任何文件里。**
 
 ErgoMate 是北京师范大学《工程心理学》课程的课程学习智能体。
