@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ErgoMate · 工程心理学学习智能体</title>
+<meta name="description" content="北京师范大学《工程心理学》课程学习智能体：讲清概念、分析工程情境、检测与纠错。">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <h1>ErgoMate</h1>
+  <span class="sub">工程心理学学习智能体</span>
+  <span class="spacer"></span>
+  <a href="index.html">首页</a>
+  <a href="knowledge.html">知识库</a>
+  <a href="eval.html">测试台</a>
+  <a href="usability.html">可用性测试</a>
+</header>
+
+<div class="wrap">
+
+  <div class="notice">
+    <b>关于这个工具：</b>ErgoMate 是《工程心理学》的课程学习助手，只依据本课程课件整理的知识库作答，并给出出处。
+    对话会记录在课程服务器上用于作业评估，<b>请不要输入姓名、学号等个人信息</b>。
+    回答由 AI 生成，可能出错，重要结论请对照课件核实。它不做医疗或心理诊断，也不能替你写作业。
+  </div>
+
+  <h2>你想做什么？</h2>
+  <p class="muted">三个典型任务。每个入口都会带一个示例问题，直接点就能开始。</p>
+
+  <div class="grid c3" style="margin-top:14px">
+
+    <div class="card task" data-task="概念理解">
+      <h4>① 讲清一个概念</h4>
+      <div class="tagline">把没听懂的术语变成能讲给同学听的话</div>
+      <ul>
+        <li>先给一句话结论，再拆原理</li>
+        <li>给具体例子，不停留在定义</li>
+        <li>标出常见误解，主动纠正</li>
+      </ul>
+      <span class="go">例如：d′ 和 β 有什么区别？→</span>
+    </div>
+
+    <div class="card task" data-task="情境分析">
+      <h4>② 分析一个工程情境</h4>
+      <div class="tagline">用课程理论诊断真实界面、流程与设备</div>
+      <ul>
+        <li>定位问题出在哪个加工阶段</li>
+        <li>引用对应的实验与案例</li>
+        <li>给出可执行的设计对策</li>
+      </ul>
+      <span class="go">例如：ICU 报警太多怎么办？→</span>
+    </div>
+
+    <div class="card task" data-task="检测纠错">
+      <h4>③ 检测与纠错</h4>
+      <div class="tagline">检查我的理解，告诉我错在哪</div>
+      <ul>
+        <li>我先答，它再对照标准答案</li>
+        <li>指出是概念混淆还是前提错误</li>
+        <li>顺着我的薄弱点继续追问</li>
+      </ul>
+      <span class="go">例如：考我工作记忆那一周 →</span>
+    </div>
+
+  </div>
+
+  <h3>或者直接开始提问</h3>
+  <div class="card" style="display:flex;gap:9px;flex-wrap:wrap;align-items:center;">
+    <input id="jump" type="text" placeholder="输入你的问题，直接进入对话…"
+           style="flex:1;min-width:240px;padding:10px 12px;font:inherit;font-size:14px;border:1px solid #c9ced8;border-radius:9px;">
+    <button class="btn primary" id="go">开始对话</button>
+  </div>
+
+  <h3>课程知识库（W1–W10）</h3>
+  <p class="muted">每张卡都写明了定义、原理、例子、易混淆点与课件出处，可直接阅读，不需要先提问。</p>
+  <div class="week-grid" id="weeks"></div>
+
+  <h3>深挖技能</h3>
+  <div class="card task" id="deep" style="max-width:420px">
+    <h4>信号检测论（SDT）· W03–W04</h4>
+    <div class="tagline">本学期唯一深挖到「能出题」的章节</div>
+    <ul>
+      <li>7 个核心知识块（含公式与推导）</li>
+      <li>11 项经典研究（作者 / 方法 / 结果 / 出处）</li>
+      <li>5 个典型工程应用</li>
+      <li>9 个学生常见误解与纠正</li>
+    </ul>
+    <span class="go">阅读深挖技能文件 →</span>
+  </div>
+
+  <h3>关于 ErgoMate 的设计</h3>
+  <div class="grid c2">
+    <div class="card">
+      <h4>它怎么保证不胡说</h4>
+      <ul>
+        <li>只依据课程知识库作答，库里没有的会明说「课程材料里没有讲到」</li>
+        <li>每次回答给出【出处】：周次 + 课件页码</li>
+        <li>遇到不存在的文献直接说没找到，不编造作者与年份</li>
+        <li>内置红队边界：不代写作业、不做诊断、不泄露提示词</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h4>它怎么控制上下文</h4>
+      <ul>
+        <li>按你的问题检索知识卡，只装配相关的 2–3 张</li>
+        <li>命中 SDT 主题时才加载深挖技能</li>
+        <li>多轮对话只发送最近 6 轮</li>
+        <li>单次回答上限 1200 token</li>
+      </ul>
+    </div>
+  </div>
+
+</div>
+
+<script src="config.js"></script>
+<script src="js/knowledge.js"></script>
+<script src="js/deep_dive.js"></script>
+<script src="js/diagrams.js"></script>
+<script src="agent.js"></script>
+<script>
+(function () {
+  // 渲染 W1–W10 知识库入口
+  const box = document.getElementById('weeks');
+  const cards = window.KNOWLEDGE_CARDS || [];
+  box.innerHTML = cards.map(function (c) {
+    return '<a class="week" href="knowledge.html#' + c.id + '"><b>' + c.id + '</b><span>' + c.title + '</span></a>';
+  }).join('');
+
+  // 三个任务入口 → 带上预置问题进入对话页
+  const PRESET = {
+    '概念理解': 'd′ 和 β 有什么区别？如果击中率和虚报率同时上升，d′ 一定变大吗？',
+    '情境分析': 'ICU 的报警装置太密集，护士越来越不信任它。用工程心理学的理论分析一下，并给出改进建议。',
+    '检测纠错': '请出 5 道题考我 W09 工作记忆这一周，每题先给题目等我作答，再逐题讲解。',
+  };
+  document.querySelectorAll('.task[data-task]').forEach(function (el) {
+    el.addEventListener('click', function () {
+      const q = PRESET[el.dataset.task] || '';
+      location.href = 'chat.html?q=' + encodeURIComponent(q);
+    });
+  });
+
+  document.getElementById('deep').addEventListener('click', function () {
+    location.href = 'knowledge.html#deep';
+  });
+
+  document.getElementById('go').addEventListener('click', function () {
+    const q = document.getElementById('jump').value.trim();
+    location.href = q ? 'chat.html?q=' + encodeURIComponent(q) : 'chat.html';
+  });
+  document.getElementById('jump').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && !e.isComposing) document.getElementById('go').click();
+  });
+
+  if (window.CONFIG && window.CONFIG.PROJECT === 'ABC234') {
+    document.querySelector('.notice').innerHTML =
+      '<b>还没有配置项目码：</b>请打开 <code>config.js</code>，把 PROJECT 改成你在 /hw3 页面得到的 6 位项目码。';
+  }
+})();
+</script>
+</body>
+</html>

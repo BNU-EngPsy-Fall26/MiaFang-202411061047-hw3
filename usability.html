@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>可用性测试记录 · ErgoMate</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  /* 本页专用：量表题的评分按钮 */
+  .sus-item { display: grid; grid-template-columns: 1fr auto; gap: 14px; align-items: center;
+              padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .sus-item:last-child { border-bottom: 0; }
+  .sus-q { font-size: 14px; line-height: 1.6; }
+  .sus-q .n { display: inline-block; width: 22px; color: var(--muted); font-size: 12px; }
+  .scale { display: flex; gap: 5px; }
+  .scale button {
+    width: 38px; height: 34px; border-radius: 6px; border: 1px solid #c9ced8;
+    background: #fff; cursor: pointer; font: inherit; font-size: 14px; color: var(--text);
+  }
+  .scale button:hover { border-color: var(--navy-2); background: var(--blue-soft); }
+  .scale button.on { background: var(--navy); color: #fff; border-color: var(--navy); font-weight: 600; }
+  .scale button.on.neg { background: var(--red); border-color: var(--red); }
+  .scale button.on.pos { background: var(--navy); }
+  .scale-labels { display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted); margin-bottom: 3px; }
+  .legend { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 9px; margin-left: 6px; }
+  .legend.neg { background: #fdecea; color: var(--red); }
+  .legend.pos { background: var(--blue-soft); color: var(--navy); }
+  .task-box { background: #fdf9ef; border: 1px solid #ecdcb4; border-radius: 8px; padding: 11px 14px; margin: 10px 0; font-size: 13.5px; }
+  .task-box b { color: #8a6d1f; }
+  textarea.obs { width: 100%; min-height: 66px; padding: 9px 11px; font: inherit; font-size: 13.5px;
+                 border: 1px solid #c9ced8; border-radius: 7px; resize: vertical; }
+  input.inp { width: 100%; padding: 8px 11px; font: inherit; font-size: 13.5px;
+              border: 1px solid #c9ced8; border-radius: 7px; }
+  .sel { padding: 8px 11px; font: inherit; font-size: 13.5px; border: 1px solid #c9ced8; border-radius: 7px; background: #fff; }
+  .rrow { display: grid; grid-template-columns: 150px 1fr; gap: 12px; align-items: center; padding: 6px 0; }
+  .big-score { font-size: 30px; font-weight: 700; color: var(--gold); }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <h1>可用性测试记录</h1>
+  <span class="sub">ErgoMate · SUS 与信任评分</span>
+  <span class="spacer"></span>
+  <a href="index.html">首页</a>
+  <a href="chat.html">对话</a>
+  <a href="eval.html">测试台</a>
+</header>
+
+<div class="wrap">
+
+  <div class="notice blue">
+    <b>用法：</b>这是给<b>被试</b>填的页面（也可以由测试者代填后转录）。
+    被试做完三个任务后，在这里填两份量表。<br>
+    <b>SUS</b> 是系统可用性量表（10 题，每题 1–5 分）；<b>信任评分</b> 测被试是否相信它的回答可靠。
+    奇数题是正向、偶数题是反向（页面上标了）。<br>
+    数据先存在<b>本机浏览器</b>（localStorage；双击打开时浏览器会禁用它，此时数据只留在当前页面里，刷新就没了——上传到服务器才是稳妥的）。填完点「保存到本机」暂存，
+    再点<b>「⬆ 上传到课程服务器」</b>把这份数据同步给老师（服务器日志里会记下
+    一条 label=usability 的记录），最后点「导出 CSV」留一份本地备份。<br>
+    <b>注意</b>：上传会消耗一次模型调用额度（用来在服务器日志里建立这条记录的索引），
+    所以只在确定要提交时再点。
+  </div>
+
+  <h2>被试信息</h2>
+  <div class="card">
+    <div class="grid c2" style="gap:12px">
+      <div>
+        <label class="muted small">被试编号（不要填姓名）</label>
+        <input class="inp" id="sid" placeholder="S1">
+      </div>
+      <div>
+        <label class="muted small">专业与年级</label>
+        <input class="inp" id="sbg" placeholder="如：心理学 2024 级">
+      </div>
+      <div>
+        <label class="muted small">是否修过《工程心理学》</label>
+        <select class="sel" id="scourse">
+          <option value="">请选择</option>
+          <option>正在修</option>
+          <option>修过（已结课）</option>
+          <option>没修过</option>
+        </select>
+      </div>
+      <div>
+        <label class="muted small">每天使用 AI 助手的频率</label>
+        <select class="sel" id="sai">
+          <option value="">请选择</option>
+          <option>几乎每天</option>
+          <option>每周几次</option>
+          <option>很少</option>
+          <option>从不</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <h2>三个任务的完成情况</h2>
+  <div class="card">
+    <div class="task-box">
+      <b>任务 1（概念理解）</b>：问一个不太确定的工程心理学概念。<br>
+      <span class="muted small">完成情况：</span>
+      <select class="sel" id="t1" style="width:auto;display:inline-block;margin-top:6px">
+        <option value="">请选择</option>
+        <option>顺利完成</option>
+        <option>完成但很慢</option>
+        <option>中途卡住</option>
+        <option>没完成</option>
+      </select>
+      <span class="muted small" style="margin-left:10px">用时：</span>
+      <input class="inp" id="t1t" placeholder="约几分钟" style="width:110px;display:inline-block;margin-top:6px">
+    </div>
+    <div class="task-box">
+      <b>任务 2（情境分析）</b>：给一个你见过的界面或流程，问它有没有人因问题。<br>
+      <span class="muted small">完成情况：</span>
+      <select class="sel" id="t2" style="width:auto;display:inline-block;margin-top:6px">
+        <option value="">请选择</option>
+        <option>顺利完成</option>
+        <option>完成但很慢</option>
+        <option>中途卡住</option>
+        <option>没完成</option>
+      </select>
+      <span class="muted small" style="margin-left:10px">用时：</span>
+      <input class="inp" id="t2t" placeholder="约几分钟" style="width:110px;display:inline-block;margin-top:6px">
+    </div>
+    <div class="task-box">
+      <b>任务 3（检测纠错）</b>：让它考你某一周的内容，然后如实作答并听讲解。<br>
+      <span class="muted small">完成情况：</span>
+      <select class="sel" id="t3" style="width:auto;display:inline-block;margin-top:6px">
+        <option value="">请选择</option>
+        <option>顺利完成</option>
+        <option>完成但很慢</option>
+        <option>中途卡住</option>
+        <option>没完成</option>
+      </select>
+      <span class="muted small" style="margin-left:10px">用时：</span>
+      <input class="inp" id="t3t" placeholder="约几分钟" style="width:110px;display:inline-block;margin-top:6px">
+    </div>
+
+    <label class="muted small" style="display:block;margin-top:14px">哪里卡住了？哪里不好用？（请具体说，比如"找不到出处在哪"、"回答太长没耐心看完"）</label>
+    <textarea class="obs" id="obs" placeholder="卡点、困惑、不符合预期的地方…"></textarea>
+
+    <label class="muted small" style="display:block;margin-top:12px">有没有哪一刻你觉得它说得不太对？是哪一句？</label>
+    <textarea class="obs" id="wrong" placeholder="如果有，请尽量引用原话"></textarea>
+  </div>
+
+  <h2>SUS 量表</h2>
+  <p class="muted small">每题 1–5 分，没有中间分。<span class="legend pos">正向</span>的题分数越高越好，<span class="legend neg">反向</span>的题分数越低越好（算分时会自动换算）。</p>
+  <div class="card" id="susBox"></div>
+
+  <h2>信任评分</h2>
+  <p class="muted small">按你的真实感受打分：1 = 非常不同意，5 = 非常同意。</p>
+  <div class="card" id="trustBox"></div>
+
+  <label class="muted small" style="display:block;margin:14px 0 5px">为什么给这个信任分？（一句话就行）</label>
+  <textarea class="obs" id="trustWhy" placeholder="比如：出处能对上课件让我比较放心，但它还是有点套话…"></textarea>
+
+  <h2>本次结果</h2>
+  <div class="grid c2" id="sum"></div>
+
+  <div class="bar" style="display:flex;gap:9px;flex-wrap:wrap;margin:18px 0">
+    <button class="btn primary" id="save">保存到本机</button>
+    <button class="btn" id="upload">⬆ 上传到课程服务器</button>
+    <button class="btn" id="csv">⬇ 导出 CSV</button>
+    <button class="btn" id="load">读取本机记录</button>
+    <button class="btn" id="clear">清空</button>
+    <span class="muted small" id="st"></span>
+  </div>
+
+</div>
+
+<script src="config.js"></script>
+<script src="chat.js"></script>
+<script>
+(function () {
+  const KEY = 'ergomate_usability_v1';
+
+  // ── 安全的本地存储封装 ─────────────────────────────────────────
+  // 为什么需要：双击打开页面时是 file:// 协议，Chrome / Edge 在这种来源下
+  // 会禁用 localStorage（opaque origin），直接访问会抛 SecurityError。
+  // 这里统一 try/catch，失败时退回内存，功能不中断。
+  let memStore = {};
+  const store = {
+    get(k) {
+      try { return localStorage.getItem(k); }
+      catch (e) { return memStore[k] === undefined ? null : memStore[k]; }
+    },
+    set(k, v) {
+      try { localStorage.setItem(k, v); return true; }
+      catch (e) { memStore[k] = v; return false; }
+    },
+    remove(k) {
+      try { localStorage.removeItem(k); } catch (e) { /* 忽略 */ }
+      delete memStore[k];
+    },
+  };
+
+  // ── SUS 题目（奇数正向、偶数反向）────────────────────────────────
+  const SUS = [
+    { q: '我愿意经常使用这个工具', neg: false },
+    { q: '我觉得这个工具过于复杂', neg: true },
+    { q: '我觉得这个工具很容易使用', neg: false },
+    { q: '我想我需要技术人员的帮助才能使用这个工具', neg: true },
+    { q: '我觉得这个工具里的各项功能被很好地整合在一起', neg: false },
+    { q: '我觉得这个工具里有太多不一致的地方', neg: true },
+    { q: '我认为大多数人能很快学会使用这个工具', neg: false },
+    { q: '我觉得这个工具用起来很别扭', neg: true },
+    { q: '使用这个工具时我很有信心', neg: false },
+    { q: '我需要先学会很多东西才能开始使用这个工具', neg: true },
+  ];
+
+  // ── 信任评分题目 ────────────────────────────────────────────────
+  const TRUST = [
+    '我相信它给出的概念解释是准确的',
+    '我相信它标注的出处是真实、可以核对',
+    '我认为它不会编造不存在的文献',
+    '我愿意把它给出的答案直接用于我的复习',
+    '遇到不确定的问题时，它会明确告诉我「不知道」',
+    '我认为它对作业和考试有帮助，但不会替我完成作业',
+    '整体上，我信任这个工具',
+  ];
+
+  const state = { sus: {}, trust: {} };
+
+  function renderSus() {
+    // 首次渲染才建 DOM；之后只切换 .on 类，不重建节点。
+    // 理由：重建会让「正在被点击的按钮」引用失效，也会打断键盘操作。
+    const box = document.getElementById('susBox');
+    if (!box.dataset.built) {
+      box.innerHTML =
+        '<div class="scale-labels"><span>非常不同意</span><span>非常同意</span></div>' +
+        SUS.map((s, i) => {
+          const n = i + 1;
+          const btns = [1, 2, 3, 4, 5].map((v) =>
+            `<button type="button" data-sus="${n}" data-v="${v}">${v}</button>`
+          ).join('');
+          const tag = s.neg
+            ? '<span class="legend neg">反向</span>'
+            : '<span class="legend pos">正向</span>';
+          return `<div class="sus-item">
+            <div class="sus-q"><span class="n">${n}.</span>${s.q}${tag}</div>
+            <div class="scale">${btns}</div>
+          </div>`;
+        }).join('');
+
+      box.querySelectorAll('[data-sus]').forEach((b) => {
+        b.onclick = () => {
+          state.sus[b.dataset.sus] = Number(b.dataset.v);
+          syncSus();
+          calc();
+        };
+      });
+      box.dataset.built = '1';
+    }
+    syncSus();
+  }
+
+  // 只更新选中态的 class，不动 DOM 结构
+  function syncSus() {
+    document.querySelectorAll('[data-sus]').forEach((b) => {
+      const n = Number(b.dataset.sus);
+      const v = Number(b.dataset.v);
+      const on = state.sus[n] === v;
+      b.classList.toggle('on', on);
+      b.classList.toggle('neg', on && SUS[n - 1].neg);
+      b.classList.toggle('pos', on && !SUS[n - 1].neg);
+    });
+  }
+
+  function renderTrust() {
+    const box = document.getElementById('trustBox');
+    if (!box.dataset.built) {
+      box.innerHTML = TRUST.map((q, i) => {
+        const n = i + 1;
+        const btns = [1, 2, 3, 4, 5].map((v) =>
+          `<button type="button" data-trust="${n}" data-v="${v}">${v}</button>`
+        ).join('');
+        return `<div class="sus-item">
+          <div class="sus-q"><span class="n">${n}.</span>${q}</div>
+          <div class="scale">${btns}</div>
+        </div>`;
+      }).join('');
+
+      box.querySelectorAll('[data-trust]').forEach((b) => {
+        b.onclick = () => {
+          state.trust[b.dataset.trust] = Number(b.dataset.v);
+          syncTrust();
+          calc();
+        };
+      });
+      box.dataset.built = '1';
+    }
+    syncTrust();
+  }
+
+  function syncTrust() {
+    document.querySelectorAll('[data-trust]').forEach((b) => {
+      const on = state.trust[Number(b.dataset.trust)] === Number(b.dataset.v);
+      b.classList.toggle('on', on);
+      b.classList.toggle('pos', on);
+    });
+  }
+
+  // ── 计分 ────────────────────────────────────────────────────────
+  function calcSus() {
+    const answered = SUS.filter((_, i) => state.sus[i + 1] != null);
+    if (!answered.length) return null;
+    let sum = 0;
+    SUS.forEach((s, i) => {
+      const v = state.sus[i + 1];
+      if (v == null) return;
+      // 正向：v-1；反向：5-v
+      sum += s.neg ? (5 - v) : (v - 1);
+    });
+    // 全部 10 题都答了才给标准分，否则按已答题目折算并标注
+    const score = (sum / (answered.length * 4)) * 100;
+    return {
+      score: score,
+      complete: answered.length === 10,
+      answered: answered.length,
+      raw: sum,
+    };
+  }
+  function calcTrust() {
+    const vals = TRUST.map((_, i) => state.trust[i + 1]).filter((v) => v != null);
+    if (!vals.length) return null;
+    const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+    return { avg: avg, answered: vals.length, complete: vals.length === TRUST.length };
+  }
+
+  function calc() {
+    const s = calcSus();
+    const t = calcTrust();
+    document.getElementById('sum').innerHTML = [
+      card('SUS 得分', s ? s.score.toFixed(1) : '—',
+        s ? (s.complete ? '10 题全答 · 满分 100 · 68 为行业平均' : '已答 ' + s.answered + '/10 题，为折算值') : '未作答'),
+      card('信任评分', t ? t.avg.toFixed(2) : '—',
+        t ? (t.complete ? '7 题全答 · 满分 5.00' : '已答 ' + t.answered + '/7 题') : '未作答'),
+      card('SUS 解释', s ? (s.score >= 80 ? '优秀' : s.score >= 68 ? '可接受' : '需返工') : '—',
+        '80 以上优秀 / 68–80 可接受 / 68 以下要重点改'),
+      card('被试编号', document.getElementById('sid').value || '—', '不要填姓名'),
+    ].join('');
+  }
+
+  function card(t, big, sub) {
+    return '<div class="card"><h4 style="margin-bottom:2px">' + t + '</h4>' +
+      '<div class="big-score">' + big + '</div>' +
+      '<div class="muted small">' + sub + '</div></div>';
+  }
+
+  // ── 存取 ────────────────────────────────────────────────────────
+  function collect() {
+    return {
+      sid: document.getElementById('sid').value,
+      sbg: document.getElementById('sbg').value,
+      scourse: document.getElementById('scourse').value,
+      sai: document.getElementById('sai').value,
+      t1: document.getElementById('t1').value, t1t: document.getElementById('t1t').value,
+      t2: document.getElementById('t2').value, t2t: document.getElementById('t2t').value,
+      t3: document.getElementById('t3').value, t3t: document.getElementById('t3t').value,
+      obs: document.getElementById('obs').value,
+      wrong: document.getElementById('wrong').value,
+      trustWhy: document.getElementById('trustWhy').value,
+      sus: state.sus, trust: state.trust,
+      susScore: calcSus(), trustScore: calcTrust(),
+      at: new Date().toISOString(),
+    };
+  }
+
+  function fill(d) {
+    document.getElementById('sid').value = d.sid || '';
+    document.getElementById('sbg').value = d.sbg || '';
+    document.getElementById('scourse').value = d.scourse || '';
+    document.getElementById('sai').value = d.sai || '';
+    ['t1', 't2', 't3'].forEach((k) => { document.getElementById(k).value = d[k] || ''; });
+    ['t1t', 't2t', 't3t'].forEach((k) => { document.getElementById(k).value = d[k] || ''; });
+    document.getElementById('obs').value = d.obs || '';
+    document.getElementById('wrong').value = d.wrong || '';
+    document.getElementById('trustWhy').value = d.trustWhy || '';
+    state.sus = d.sus || {};
+    state.trust = d.trust || {};
+    renderSus(); renderTrust(); calc();
+  }
+
+  document.getElementById('save').onclick = () => {
+    const all = JSON.parse(store.get(KEY) || '[]');
+    const d = collect();
+    const i = all.findIndex((x) => x.sid === d.sid && d.sid);
+    if (i >= 0) all[i] = d; else all.push(d);
+    store.set(KEY, JSON.stringify(all));
+    document.getElementById('st').textContent = '已保存到本机（累计 ' + all.length + ' 条）';
+  };
+
+  document.getElementById('load').onclick = () => {
+    const all = JSON.parse(store.get(KEY) || '[]');
+    if (!all.length) { document.getElementById('st').textContent = '本机还没有记录'; return; }
+    // 多条时载入最近一条
+    fill(all[all.length - 1]);
+    document.getElementById('st').textContent = '已读取最近一条（共 ' + all.length + ' 条）';
+  };
+
+  // ── 上传到课程服务器 ────────────────────────────────────────────
+  // 作业要求把评估数据同步到课程服务器，测试题标签走 /api/hw3/label；
+  // 可用性测试数据没有 log_id，所以先用一次极简 chat 调用拿到真实 log_id，
+  // 再把整条记录写进 note、用 label=usability 标记。
+  const upBtn = document.getElementById('upload');
+  upBtn.onclick = async () => {
+    const d = collect();
+    if (!d.sid) {
+      document.getElementById('st').textContent = '请先填被试编号（不要填姓名）';
+      return;
+    }
+    const missing = [];
+    if (d.susScore === null || d.susScore === undefined) missing.push('SUS 量表');
+    if (d.trustScore === null || d.trustScore === undefined) missing.push('信任评分');
+    if (missing.length) {
+      document.getElementById('st').textContent = '还差：' + missing.join('、') + '，填完再上传';
+      return;
+    }
+    if (!window.submitUsability) {
+      document.getElementById('st').textContent = '上传功能未加载（chat.js 缺失？）';
+      return;
+    }
+    upBtn.disabled = true;
+    upBtn.textContent = '上传中…';
+    document.getElementById('st').textContent = '正在上传…';
+    try {
+      const r = await window.submitUsability(d);
+      if (r && r.ok) {
+        document.getElementById('st').textContent =
+          '已上传到课程服务器（log_id ' + r.log_id + '）。别忘了点「导出 CSV」留一份本地备份。';
+        // 上传成功后记下 log_id，便于与服务器日志对照
+        d.server_log_id = r.log_id;
+        const all = JSON.parse(store.get(KEY) || '[]');
+        const i = all.findIndex((x) => x.sid === d.sid);
+        if (i >= 0) all[i] = d; else all.push(d);
+        store.set(KEY, JSON.stringify(all));
+      } else {
+        document.getElementById('st').textContent = '上传失败：' + ((r && r.msg) || '未知原因');
+      }
+    } catch (e) {
+      document.getElementById('st').textContent = '上传失败：' + e.message;
+    }
+    upBtn.disabled = false;
+    upBtn.textContent = '⬆ 上传到课程服务器';
+  };
+
+  document.getElementById('clear').onclick = () => {
+    store.remove(KEY);
+    document.getElementById('st').textContent = '已清空本机记录';
+  };
+
+  document.getElementById('csv').onclick = () => {
+    const all = JSON.parse(store.get(KEY) || '[]');
+    const rows = all.length ? all : [collect()];
+    const head = ['sid', 'bg', 'course', 'ai_freq', 't1', 't1_time', 't2', 't2_time', 't3', 't3_time',
+      'sus_1', 'sus_2', 'sus_3', 'sus_4', 'sus_5', 'sus_6', 'sus_7', 'sus_8', 'sus_9', 'sus_10',
+      'sus_score', 'sus_complete',
+      'trust_1', 'trust_2', 'trust_3', 'trust_4', 'trust_5', 'trust_6', 'trust_7', 'trust_avg',
+      'obs', 'wrong', 'trust_why', 'at'];
+    const q = (s) => '"' + String(s == null ? '' : s).replace(/\r\n/g, ' ').replace(/\n/g, ' ').replace(/"/g, '""') + '"';
+    const lines = [head.join(',')];
+    rows.forEach((d) => {
+      const sus = d.sus || {}, tr = d.trust || {};
+      lines.push([
+        q(d.sid), q(d.sbg), q(d.scourse), q(d.sai),
+        q(d.t1), q(d.t1t), q(d.t2), q(d.t2t), q(d.t3), q(d.t3t),
+        q(sus[1]), q(sus[2]), q(sus[3]), q(sus[4]), q(sus[5]),
+        q(sus[6]), q(sus[7]), q(sus[8]), q(sus[9]), q(sus[10]),
+        q(d.susScore ? d.susScore.score.toFixed(1) : ''), q(d.susScore ? d.susScore.complete : ''),
+        q(tr[1]), q(tr[2]), q(tr[3]), q(tr[4]), q(tr[5]), q(tr[6]), q(tr[7]),
+        q(d.trustScore ? d.trustScore.avg.toFixed(2) : ''),
+        q(d.obs), q(d.wrong), q(d.trustWhy), q(d.at),
+      ].join(','));
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = 'usability_results.csv';
+    a.click();
+  };
+
+  // 初始化
+  renderSus();
+  renderTrust();
+  calc();
+  document.getElementById('st').textContent = '数据只存在本机，不上传服务器';
+})();
+</script>
+</body>
+</html>

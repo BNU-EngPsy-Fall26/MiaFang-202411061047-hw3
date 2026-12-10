@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>课程知识库 · ErgoMate</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <h1>ErgoMate</h1>
+  <span class="sub">课程知识库 W1–W10</span>
+  <span class="spacer"></span>
+  <a href="index.html">首页</a>
+  <a href="chat.html">对话</a>
+  <a href="eval.html">测试台</a>
+  <a href="usability.html">可用性测试</a>
+</header>
+
+<div class="wrap narrow">
+
+  <div class="notice blue">
+    每张知识卡都写明了<b>定义、原理、例子、易混淆点与课件出处</b>。
+    智能体回答问题时用的就是这批卡片（检索式装配，按你的问题挑相关的几张）。
+    本页与 <code>js/knowledge.js</code> 同源，由 <code>build/gen.py</code> 自动生成。
+  </div>
+
+  <div style="display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:6px">
+    <input id="q" type="search" placeholder="在知识库里检索：输入关键词、概念名或周次…"
+           style="flex:1;min-width:220px;padding:9px 12px;font:inherit;font-size:14px;border:1px solid #c9ced8;border-radius:9px;">
+    <span class="muted small" id="cnt"></span>
+  </div>
+  <div class="week-grid" id="nav" style="margin:12px 0 20px"></div>
+
+  <div id="list"></div>
+
+  <h3 id="deep">深挖技能：信号检测论（W03–W04）</h3>
+  <div class="card">
+    <p class="muted" id="deepWhy"></p>
+    <div id="deepBody"></div>
+  </div>
+
+</div>
+
+<script src="config.js"></script>
+<script src="js/knowledge.js"></script>
+<script src="js/deep_dive.js"></script>
+<script src="js/diagrams.js"></script>
+<script>
+(function () {
+  const list = document.getElementById('list');
+  const nav = document.getElementById('nav');
+  const cards = window.KNOWLEDGE_CARDS || [];
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  // ── 导航 ────────────────────────────────────────────
+  nav.innerHTML = cards.map(function (c) {
+    return '<a class="week" href="#' + c.id + '" data-id="' + c.id + '"><b>' + c.id + '</b><span>' + esc(c.title) + '</span></a>';
+  }).join('');
+
+  // 每周次配一张图：优先课件原图（img/pdf），降低阅读认知负荷。
+  // 图是课程原本就有的那张，不是重画的，所以同学对照课件一眼能对上。
+  const WEEK_DIAGRAM = {
+    W03: 'confusion',         // SDT 四种结果（课件原图 p.115）
+    W04: 'vigilance_curve',   // 警戒衰退曲线（课件原图 p.168）
+    W05: 'sa',                // 态势感知三层（课件原图 p.201）
+    W06: 'low_prevalence_c',  // 低流行率改变的是判断标准（课件原图 p.102）
+    W07: 'encoding',          // 编码准确性排序（课件原图 p.146）
+    W08: 'sa',                // 态势感知三层（课件原图 p.201）
+    W09: 'memory',            // 工作记忆容量（课件原图 p.13）
+    W10: 'mrt',               // 多资源理论四维（课件原图 p.11）
+  };
+
+  // ── 渲染一张卡 ──────────────────────────────────────
+  function renderCard(c) {
+    const h = [];
+    h.push('<div class="week-head" id="' + c.id + '">');
+    h.push('<h2 style="margin-bottom:2px">' + c.id + '｜' + esc(c.title) + '</h2>');
+    h.push('<div class="muted small">出处总览：' + esc(c.source_line) + '｜课件：' + esc(c.pdf) + '（' + esc(c.pages) + '）</div>');
+    h.push('</div>');
+
+    const dg = WEEK_DIAGRAM[c.id];
+    if (dg && window.getDiagram) h.push(window.getDiagram(dg));
+
+    c.concepts.forEach(function (k) {
+      h.push('<div class="concept">');
+      h.push('<h4>' + esc(k.name) + '</h4>');
+      h.push('<dl>');
+      h.push('<dt>一句话定义</dt><dd>' + esc(k.definition) + '</dd>');
+      h.push('<dt>核心原理</dt><dd>' + esc(k.principle) + '</dd>');
+      h.push('<dt>典型例子</dt><dd>' + esc(k.example) + '</dd>');
+      h.push('<dt>易混淆点</dt><dd>' + esc(k.misconception) + '</dd>');
+      h.push('<dt>课程出处</dt><dd class="src">' + esc(k.source) + '</dd>');
+      h.push('</dl></div>');
+    });
+
+    h.push('<div class="card" style="margin-top:14px">');
+    h.push('<h4>知识之间的联系</h4><p style="margin:0;font-size:13.5px">' + esc(c.links) + '</p>');
+    h.push('<h4 style="margin-top:12px">学习检查</h4><p style="margin:0;font-size:13.5px">' + esc(c.check) + '</p>');
+    h.push('<div class="muted small" style="margin-top:10px">关键词：' + esc(c.keywords.join('、')) + '</div>');
+    h.push('</div>');
+    return h.join('');
+  }
+
+  function renderAll(filter) {
+    const q = (filter || '').trim().toLowerCase();
+    const hit = cards.filter(function (c) {
+      if (!q) return true;
+      if (c.id.toLowerCase() === q) return true;
+      if (c.title.toLowerCase().indexOf(q) !== -1) return true;
+      if (c.keywords.join(' ').toLowerCase().indexOf(q) !== -1) return true;
+      return c.concepts.some(function (k) {
+        return (k.name + ' ' + k.definition + ' ' + k.principle + ' ' + k.example + ' ' + k.misconception)
+          .toLowerCase().indexOf(q) !== -1;
+      });
+    });
+    document.getElementById('cnt').textContent = q
+      ? ('命中 ' + hit.length + ' / ' + cards.length + ' 张卡')
+      : (cards.length + ' 张卡');
+    list.innerHTML = hit.length
+      ? hit.map(renderCard).join('')
+      : '<div class="card">没有匹配的卡片。可以换一个关键词，或到<a href="chat.html">对话页</a>直接提问。</div>';
+  }
+
+  document.getElementById('q').addEventListener('input', function (e) { renderAll(e.target.value); });
+  renderAll('');
+
+  // ── 深挖技能 ────────────────────────────────────────
+  const d = window.DEEP_DIVE;
+  if (d) {
+    document.getElementById('deepWhy').textContent = d.why;
+    const h = [];
+    h.push('<h4>什么时候用</h4><ul>');
+    d.when.use.forEach(function (x) { h.push('<li>' + esc(x) + '</li>'); });
+    h.push('</ul><h4>哪些问题不属于它</h4><ul>');
+    d.when.not_use.forEach(function (x) { h.push('<li>' + esc(x) + '</li>'); });
+    h.push('</ul><h4>工作流程</h4><ol>');
+    d.when.workflow.forEach(function (x) { h.push('<li>' + esc(x) + '</li>'); });
+    h.push('</ol>');
+
+    h.push('<h4>核心知识体系</h4>');
+    // 深挖章节配三张核心图：混淆矩阵、判定标准分离、ROC
+    ['confusion', 'criterion', 'roc'].forEach(function (id) {
+      if (window.getDiagram) h.push(window.getDiagram(id));
+    });
+
+    d.core.forEach(function (x) {
+      h.push('<div class="concept"><h4>' + esc(x.name) + '</h4><p style="font-size:13.5px;margin:0">' + esc(x.content) +
+        '</p><div class="src" style="font-size:12px;color:var(--muted);font-style:italic;margin-top:5px">出处：' + esc(x.source) + '</div></div>');
+    });
+
+    h.push('<h4>经典研究</h4><table><tr><th style="width:20%">研究</th><th style="width:12%">作者·年份</th><th>方法</th><th>主要结果</th><th style="width:16%">意义</th></tr>');
+    d.studies.forEach(function (x) {
+      h.push('<tr><td>' + esc(x.name) + '</td><td>' + esc(x.authors_year) + '</td><td>' + esc(x.method) +
+        '</td><td>' + esc(x.result) + '</td><td>' + esc(x.significance) + '</td></tr>');
+    });
+    h.push('</table>');
+
+    h.push('<h4>典型工程应用</h4>');
+    d.applications.forEach(function (x) {
+      h.push('<div class="concept"><h4>' + esc(x.name) + '</h4><dl>' +
+        '<dt>情境</dt><dd>' + esc(x.context) + '</dd>' +
+        '<dt>理论分析</dt><dd>' + esc(x.theory) + '</dd>' +
+        '<dt>设计对策</dt><dd>' + esc(x.design) + '</dd>' +
+        '<dt>出处</dt><dd class="src">' + esc(x.source) + '</dd></dl></div>');
+    });
+
+    h.push('<h4>常见误解与纠正</h4>');
+    d.misconceptions.forEach(function (x, i) {
+      h.push('<p style="font-size:13.5px;margin:8px 0"><b>' + (i + 1) + '. 误解：</b>' + esc(x.wrong) +
+        '<br><b>纠正：</b>' + esc(x.right) + '<br><span class="muted small">' + esc(x.source) + '</span></p>');
+    });
+
+    h.push('<h4>教学策略</h4><ol>');
+    d.teaching.forEach(function (x) { h.push('<li style="font-size:13.5px">' + esc(x) + '</li>'); });
+    h.push('</ol>');
+
+    document.getElementById('deepBody').innerHTML = h.join('');
+  }
+})();
+</script>
+</body>
+</html>

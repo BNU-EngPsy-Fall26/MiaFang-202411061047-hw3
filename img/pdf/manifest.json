@@ -1,0 +1,189 @@
+[
+  {
+    "id": "sdt_distributions",
+    "pdf": "W1-04",
+    "page": 114,
+    "file": "sdt_distributions.png",
+    "desc": "两个正态分布与判定标准：d′ 是间距、c 是位置",
+    "w": 1677,
+    "h": 827,
+    "bytes": 145184,
+    "src": "W1-04 课件 PDF p.114"
+  },
+  {
+    "id": "sdt_confusion",
+    "pdf": "W1-04",
+    "page": 115,
+    "file": "sdt_confusion.png",
+    "desc": "SDT 四种结果：混淆矩阵",
+    "w": 1677,
+    "h": 827,
+    "bytes": 144416,
+    "src": "W1-04 课件 PDF p.115"
+  },
+  {
+    "id": "sdt_dprime_beta",
+    "pdf": "W1-04",
+    "page": 121,
+    "file": "sdt_dprime_beta.png",
+    "desc": "d′ 与 β 的分离：敏感性（硬件）vs 判定标准（策略）",
+    "w": 1677,
+    "h": 827,
+    "bytes": 129867,
+    "src": "W1-04 课件 PDF p.121"
+  },
+  {
+    "id": "sdt_roc",
+    "pdf": "W1-04",
+    "page": 136,
+    "file": "sdt_roc.png",
+    "desc": "ROC 曲线：形状=d′，曲线上位置=β",
+    "w": 1677,
+    "h": 827,
+    "bytes": 153725,
+    "src": "W1-04 课件 PDF p.136"
+  },
+  {
+    "id": "vigilance_curve",
+    "pdf": "W1-04",
+    "page": 168,
+    "file": "vigilance_curve.png",
+    "desc": "警戒衰退曲线：不是 d′ 而是 β",
+    "w": 1677,
+    "h": 827,
+    "bytes": 131484,
+    "src": "W1-04 课件 PDF p.168"
+  },
+  {
+    "id": "search_slope",
+    "pdf": "W05-08",
+    "page": 96,
+    "file": "search_slope.png",
+    "desc": "视觉搜索：特征搜索几乎是平的，联合搜索线性上升",
+    "w": 1675,
+    "h": 827,
+    "bytes": 199694,
+    "src": "W05-08 课件 PDF p.96"
+  },
+  {
+    "id": "low_prevalence",
+    "pdf": "W05-08",
+    "page": 101,
+    "file": "low_prevalence.png",
+    "desc": "低流行率的两类漏报：看到了也漏 / 没搜完就停",
+    "w": 1675,
+    "h": 827,
+    "bytes": 186569,
+    "src": "W05-08 课件 PDF p.101"
+  },
+  {
+    "id": "low_prevalence_c",
+    "pdf": "W05-08",
+    "page": 102,
+    "file": "low_prevalence_c.png",
+    "desc": "低流行率改变的是判断标准，不是敏感性",
+    "w": 1675,
+    "h": 827,
+    "bytes": 190121,
+    "src": "W05-08 课件 PDF p.102"
+  },
+  {
+    "id": "kegworth_instrument",
+    "pdf": "W05-08",
+    "page": 111,
+    "file": "kegworth_instrument.png",
+    "desc": "Kegworth 发动机仪表：分组与物理布局不兼容",
+    "w": 1675,
+    "h": 827,
+    "bytes": 145255,
+    "src": "W05-08 课件 PDF p.111"
+  },
+  {
+    "id": "hud",
+    "pdf": "W05-08",
+    "page": 116,
+    "file": "hud.png",
+    "desc": "HUD 的收益与代价",
+    "w": 1675,
+    "h": 827,
+    "bytes": 161165,
+    "src": "W05-08 课件 PDF p.116"
+  },
+  {
+    "id": "attitude_indicator",
+    "pdf": "W05-08",
+    "page": 164,
+    "file": "attitude_indicator.png",
+    "desc": "姿态仪：地动 / 天动显示",
+    "w": 1675,
+    "h": 827,
+    "bytes": 147963,
+    "src": "W05-08 课件 PDF p.164"
+  },
+  {
+    "id": "cm_ranking",
+    "pdf": "W05-08",
+    "page": 146,
+    "file": "cm_ranking.png",
+    "desc": "Cleveland–McGill 编码准确性排序",
+    "w": 1675,
+    "h": 827,
+    "bytes": 190357,
+    "src": "W05-08 课件 PDF p.146"
+  },
+  {
+    "id": "stevens",
+    "pdf": "W05-08",
+    "page": 148,
+    "file": "stevens.png",
+    "desc": "Stevens 幂定律与比例判断",
+    "w": 1675,
+    "h": 827,
+    "bytes": 219282,
+    "src": "W05-08 课件 PDF p.148"
+  },
+  {
+    "id": "sa_layers",
+    "pdf": "W05-08",
+    "page": 201,
+    "file": "sa_layers.png",
+    "desc": "态势感知 SA 三层",
+    "w": 1675,
+    "h": 827,
+    "bytes": 180695,
+    "src": "W05-08 课件 PDF p.201"
+  },
+  {
+    "id": "sa_error_dist",
+    "pdf": "W05-08",
+    "page": 204,
+    "file": "sa_error_dist.png",
+    "desc": "SA 错误分布：L1 76.3% / L2 20.3% / L3 3.4%",
+    "w": 1675,
+    "h": 827,
+    "bytes": 124722,
+    "src": "W05-08 课件 PDF p.204"
+  },
+  {
+    "id": "wm_chunks",
+    "pdf": "W09",
+    "page": 13,
+    "file": "wm_chunks.png",
+    "desc": "工作记忆容量：Miller 7±2 与 Cowan 4±1",
+    "w": 1471,
+    "h": 912,
+    "bytes": 140348,
+    "src": "W09 课件 PDF p.13"
+  },
+  {
+    "id": "mrt_dims",
+    "pdf": "W10",
+    "page": 11,
+    "file": "mrt_dims.png",
+    "desc": "多资源理论四维与冲突",
+    "w": 1471,
+    "h": 912,
+    "bytes": 159577,
+    "src": "W10 课件 PDF p.11"
+  }
+]
